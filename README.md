@@ -33,10 +33,10 @@ The script requests Administrator privileges automatically. Before applying chan
 | UserTweaks | Standard | Disables advertising ID, Start menu recommendations, taskbar widgets button |
 | RamTrim | Standard | Disables Edge startup boost/background mode and Cross-device Resume |
 | LoginKeyboard | Standard | Enables touch keyboard on the Windows lock screen (disables ARSO policy) |
-| Power | Standard | Full S4 hibernation: disables S0 Modern Standby (timeout 0), sets auto-hibernation after 10 min on battery and 60 min on AC, maps power/sleep buttons to hibernate, disables wake timers and Fast Startup |
+| Power | Standard | Disables Fast Startup and unhides power/sleep policy attributes (sleep, hibernation, and button actions are left to ClawHub) |
 | Memory | Standard | Static 16 GB pagefile (16384 MB), disables automatic dynamic pagefile resizing and pagefile wiping on shutdown |
 | Display | Standard | GPU hardware display scaling set to Maintain Aspect Ratio (DISPLAYCONFIG_SCALING_ASPECTRATIOCENTEREDMAX) for lower resolutions without distortion |
-| AppsExtra | Full | Removes Maps, Phone Link, CrossDevice, WebExperience, Media Player, Movies and TV, Clock, Voice Recorder, Sticky Notes, Quick Assist |
+| AppsExtra | Full | Removes Maps, Phone Link, CrossDevice, WebExperience, Media Player, Movies and TV, Clock, Voice Recorder, Sticky Notes, Quick Assist, Family Safety |
 | PoliciesExtra | Full | Blocks OneDrive synchronization via policy (OneDrive app stays, but background sync stops) |
 | TelemetryExtra | Full | Disables Compatibility Appraiser and Disk Diagnostics tasks |
 | CapabilitiesExtra | Full | Removes WMIC and legacy Windows Media Player (some vendor installers require WMIC) |
@@ -44,7 +44,7 @@ The script requests Administrator privileges automatically. Before applying chan
 | VendorDSA | Optional | Disables Intel Driver & Support Assistant background services (prompted in Full mode or via -DisableDSA) |
 | VendorAudio | Optional | Disables DTS and intelliGo audio effect background services (prompted in Full mode or via -DisableAudioEffects). Sound profile will change! |
 
-**Protected Services (Never Touched):** Xbox, Game Bar, Gaming Services, Microsoft Store, winget, Edge, Windows Terminal, Calculator, Photos, Camera, Paint, Snipping Tool, Notepad, Family Safety, Windows Update, Windows Defender, hardware drivers, and vendor utilities (MSI Center M, ClawTweaks, HidHide, Armoury Crate, Legion Space). Only explicitly listed items are modified.
+**Protected Services (Never Touched):** Xbox, Game Bar, Gaming Services, Microsoft Store, winget, Edge, Windows Terminal, Calculator, Photos, Camera, Paint, Snipping Tool, Notepad, Windows Update, Windows Defender, hardware drivers, and vendor utilities (ClawHub, MSI Center M, ClawTweaks, HidHide, Armoury Crate, Legion Space). Only explicitly listed items are modified.
 
 ## Manual Steps
 

@@ -52,7 +52,7 @@ $Categories = [ordered]@{
     VendorDSA     = 3  # optional: Intel Driver & Support Assistant services
     VendorAudio   = 3  # optional: DTS and intelliGo audio effects services (changes sound profile!)
     LoginKeyboard = 1  # touch keyboard works at the login screen (ARSO off)
-    Power         = 1  # S4 hibernation, disable standby (0m/0m), timeouts (10m DC / 60m AC), buttons to hibernate, wake timers off
+    Power         = 1  # disable Fast Startup (HiberbootEnabled=0) and unhide power/sleep attributes; sleep/hibernation left to ClawHub
     Memory        = 1  # static 16 GB pagefile (16384 MB), disable automatic pagefile management
     Display       = 1  # GPU display scaling: maintain aspect ratio (DISPLAYCONFIG_SCALING_ASPECTRATIOCENTEREDMAX)
 }
@@ -66,7 +66,7 @@ $AppList = @{
     AppsExtra = @('Microsoft.WindowsMaps', 'Microsoft.YourPhone', 'MicrosoftWindows.CrossDevice',
         'MicrosoftWindows.Client.WebExperience', 'Microsoft.ZuneMusic', 'Microsoft.ZuneVideo',
         'Microsoft.WindowsAlarms', 'Microsoft.WindowsSoundRecorder', 'Microsoft.MicrosoftStickyNotes',
-        'MicrosoftCorporationII.QuickAssist')
+        'MicrosoftCorporationII.QuickAssist', 'MicrosoftCorporationII.MicrosoftFamily')
     AI = @('Microsoft.Copilot', 'WindowsWorkload.*')
 }
 # Checked after Apply: if one of these is gone, something is wrong with the list above
@@ -412,76 +412,9 @@ function Invoke-Apps {
 
 function Invoke-Power {
     if (-not (Test-Active 'Power')) { return }
-    $subBtn = '4f971e89-eebd-4455-a8de-9e59040e7347'
-    $powerBtn = '7648efa3-dd9c-4e3e-b566-50f929386280'
-    $sleepBtn = '96996bc0-ad50-47ec-923b-6f41874dd9eb'
-    $subSleep = '238c9fa8-0aad-41ed-83f4-97be242c8f20'
-    $standbyTimeout = '29f6c1db-86da-48c5-9fdb-f2b67b1f44da'
-    $hibernateTimeout = '9d7815a6-7ee4-497e-8888-515a05f02364'
-    $wakeTimers = 'bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d'
-    $schemes = @('scheme_current', '381b4222-f694-41f0-9685-ff5bb260df2e')
-
-    $activeSchemeGuid = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes' -ErrorAction SilentlyContinue).ActivePowerScheme
-    if (-not $activeSchemeGuid) { $activeSchemeGuid = '381b4222-f694-41f0-9685-ff5bb260df2e' }
-    $schemePath = "HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\$activeSchemeGuid"
-    $regSleep = "$schemePath\$subSleep"
-    $regBtn = "$schemePath\$subBtn"
-
-    $curSleep = Get-ItemProperty "$regSleep\$standbyTimeout" -ErrorAction SilentlyContinue
-    $curHib = Get-ItemProperty "$regSleep\$hibernateTimeout" -ErrorAction SilentlyContinue
-    $curWake = Get-ItemProperty "$regSleep\$wakeTimers" -ErrorAction SilentlyContinue
-    $curPwr = Get-ItemProperty "$regBtn\$powerBtn" -ErrorAction SilentlyContinue
-    $curSlpBtn = Get-ItemProperty "$regBtn\$sleepBtn" -ErrorAction SilentlyContinue
-
-    $needsChange = $false
-    if ("$($curSleep.ACSettingIndex)" -ne '0' -or "$($curSleep.DCSettingIndex)" -ne '0') { $needsChange = $true }
-    if ("$($curHib.ACSettingIndex)" -ne '3600' -or "$($curHib.DCSettingIndex)" -ne '600') { $needsChange = $true }
-    if ("$($curPwr.ACSettingIndex)" -ne '2' -or "$($curPwr.DCSettingIndex)" -ne '2') { $needsChange = $true }
-    if ("$($curSlpBtn.ACSettingIndex)" -ne '2' -or "$($curSlpBtn.DCSettingIndex)" -ne '2') { $needsChange = $true }
-    if ("$($curWake.ACSettingIndex)" -ne '0' -or "$($curWake.DCSettingIndex)" -ne '0') { $needsChange = $true }
-
-    $detail = 'standby 0m/0m, hib 10m DC / 60m AC, buttons->hib, wake timers 0'
-    if (-not $needsChange) {
-        Add-Result 'Power' 'S4_Hibernation' 'SAME' $detail
-        return
-    }
-
-    if ($Mode -eq 'Audit') {
-        Add-Result 'Power' 'S4_Hibernation' 'WOULD' $detail
-        return
-    }
-
-    try {
-        Save-State @{
-            Type = 'Power'; Cat = 'Power'
-            SleepAC = $curSleep.ACSettingIndex; SleepDC = $curSleep.DCSettingIndex
-            HibAC = $curHib.ACSettingIndex; HibDC = $curHib.DCSettingIndex
-            PwrAC = $curPwr.ACSettingIndex; PwrDC = $curPwr.DCSettingIndex
-            SlpBtnAC = $curSlpBtn.ACSettingIndex; SlpBtnDC = $curSlpBtn.DCSettingIndex
-            WakeAC = $curWake.ACSettingIndex; WakeDC = $curWake.DCSettingIndex
-        }
-
-        & powercfg /hibernate on
-        & powercfg /h /type full
-        & powercfg /change standby-timeout-ac 0
-        & powercfg /change standby-timeout-dc 0
-        & powercfg /change hibernate-timeout-dc 10
-        & powercfg /change hibernate-timeout-ac 60
-
-        foreach ($sc in $schemes) {
-            & powercfg /setacvalueindex $sc $subBtn $powerBtn 2
-            & powercfg /setdcvalueindex $sc $subBtn $powerBtn 2
-            & powercfg /setacvalueindex $sc $subBtn $sleepBtn 2
-            & powercfg /setdcvalueindex $sc $subBtn $sleepBtn 2
-            & powercfg /setacvalueindex $sc $subSleep $wakeTimers 0
-            & powercfg /setdcvalueindex $sc $subSleep $wakeTimers 0
-        }
-        & powercfg /setactive scheme_current
-
-        Add-Result 'Power' 'S4_Hibernation' 'CHANGED' $detail
-    } catch {
-        Add-Result 'Power' 'S4_Hibernation' 'FAIL' (Get-ErrorText $_)
-    }
+    # Sleep, hibernation, power button, and wake timers are managed by ClawHub;
+    # Fast Startup (HiberbootEnabled = 0) and hidden setting visibility are handled via $RegList.
+    Add-Result 'Power' 'SleepPolicy' 'SAME' 'sleep/hibernation timeouts & buttons left to ClawHub'
 }
 
 function Invoke-Memory {
@@ -821,6 +754,8 @@ function Write-Inventory {
         foreach ($p in (Get-AppxPackage -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'ClawTweaks|MSI|ASUS|Armoury|Lenovo|Legion|Ayaneo|GPD|\bSteam' })) {
             Write-Log "  app $($p.Name) $($p.Version)"
         }
+        $clawHubExe = Join-Path $env:LOCALAPPDATA 'Programs\ClawHub\ClawHub.exe'
+        if (Test-Path $clawHubExe) { Write-Log "  ClawHub installed: $clawHubExe" }
     } catch { Write-Log "tools: $(Get-ErrorText $_)" 'Yellow' }
 
     Write-Log '--- top memory users (candidates for future versions of this script)'

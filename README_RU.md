@@ -35,10 +35,10 @@
 | UserTweaks | Standard | Отключает рекламный ID, рекомендации в «Пуск», кнопку виджетов |
 | RamTrim | Standard | Отключает предзагрузку Edge и Cross-device Resume |
 | LoginKeyboard | Standard | Сенсорная клавиатура работает на экране входа (отключение политики ARSO) |
-| Power | Standard | Полная гибернация S4: отключение сна S0 (таймаут 0), автогибернация через 10 мин от батареи и 60 мин от сети, перевод кнопки питания и сна на гибернацию, отключение таймеров пробуждения, отключение быстрого запуска |
+| Power | Standard | Отключает быстрый запуск и раскрывает скрытые настройки питания (таймеры сна, гибернации и кнопки оставлены под управлением ClawHub) |
 | Memory | Standard | Фиксированный файл подкачки 16 ГБ (16384 МБ), отключение автоматического управления подкачкой Windows и очистки файла при выключении |
 | Display | Standard | Аппаратное масштабирование GPU с сохранением пропорций (Maintain Aspect Ratio) для корректного запуска игр в пониженном разрешении без искажения геометрии |
-| AppsExtra | Full | Удаляет Карты, Phone Link, CrossDevice, виджеты, Media Player, Кино и ТВ, Будильники, Запись голоса, Sticky Notes, Quick Assist |
+| AppsExtra | Full | Удаляет Карты, Phone Link, CrossDevice, виджеты, Media Player, Кино и ТВ, Будильники, Запись голоса, Sticky Notes, Quick Assist, Family Safety |
 | PoliciesExtra | Full | Блокирует синхронизацию OneDrive. Приложение остаётся, но файлы перестают синхронизироваться |
 | TelemetryExtra | Full | Отключает задачи Compatibility Appraiser и Disk Diagnostics |
 | CapabilitiesExtra | Full | Удаляет WMIC и старый Windows Media Player. Некоторые установщики производителей вызывают WMIC |
@@ -46,7 +46,7 @@
 | VendorDSA | Опционально | Отключение служб Intel Driver & Support Assistant (запрашивается при установке Full или через параметр -DisableDSA) |
 | VendorAudio | Опционально | Отключение служб обработки звука DTS и intelliGo (запрашивается при установке Full или через параметр -DisableAudioEffects). Звуковой профиль изменится! |
 
-**Не трогает:** Xbox, Game Bar, Gaming Services, Store, winget, Edge, Terminal, Calculator, Photos, Camera, Paint, Snipping Tool, Notepad, Family Safety, Windows Update, Защитник Windows, драйверы, утилиты производителей (MSI Center M, ClawTweaks, HidHide, Armoury Crate, Legion Space). Удаляется только то, что перечислено в таблице.
+**Не трогает:** Xbox, Game Bar, Gaming Services, Store, winget, Edge, Terminal, Calculator, Photos, Camera, Paint, Snipping Tool, Notepad, Windows Update, Защитник Windows, драйверы, утилиты производителей (ClawHub, MSI Center M, ClawTweaks, HidHide, Armoury Crate, Legion Space). Удаляется только то, что перечислено в таблице.
 
 ## Что переключить вручную
 
