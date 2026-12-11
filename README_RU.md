@@ -28,7 +28,7 @@
 | Категория | Уровень | Что делает |
 |---|---|---|
 | Apps | Standard | Удаляет Clipchamp, Кортану, Bing News, Bing Weather, Bing Search, Get Help, Tips, Office Hub, Solitaire, новый Outlook, People, Power Automate, To Do, Dev Home, Почту и Календарь, Feedback Hub, Teams |
-| AI | Standard | Удаляет приложение Copilot и пакеты локального ИИ Windows (Recall, Click to Do и другие), отключает их политиками, запрещает Chrome скачивать Gemini Nano |
+| AI | Standard | Удаляет приложение Copilot, отключает Windows Copilot политикой и запрещает Chrome скачивать Gemini Nano в фоне |
 | Policies | Standard | Отключает предложения приложений, рекламу, Bing в «Пуск», виджеты |
 | Telemetry | Standard | Отключает телеметрию, службу DiagTrack, задачи сбора данных |
 | Capabilities | Standard | Удаляет Steps Recorder, Internet Explorer, WordPad, Math Recognizer, PowerShell ISE, дополнительные обои, PowerShell 2.0, Work Folders |
@@ -45,6 +45,7 @@
 | RamTrimVendor | Full | Убирает из автозапуска службу обновлений Logitech Options+ и трей интерфейса Intel Graphics. Службы Intel DSA и аудиоэффекты DTS/intelliGo вынесены в отдельные опциональные категории и по умолчанию не отключаются |
 | VendorDSA | Опционально | Отключение служб Intel Driver & Support Assistant (запрашивается при установке Full или через параметр -DisableDSA) |
 | VendorAudio | Опционально | Отключение служб обработки звука DTS и intelliGo (запрашивается при установке Full или через параметр -DisableAudioEffects). Звуковой профиль изменится! |
+| WindowsWorkload | Опционально | Удаляет пакеты локального ИИ Windows, отключает анализ данных Recall и Click to Do. Может затронуть приложения, использующие Windows ML. Предлагается в интерактивном Full или выбирается через `-RemoveWindowsWorkload` либо `-Only WindowsWorkload`. |
 
 **Не трогает:** Xbox, Game Bar, Gaming Services, Store, winget, Edge, Terminal, Calculator, Photos, Camera, Paint, Snipping Tool, Notepad, Windows Update, Защитник Windows, драйверы, утилиты производителей (ClawHub, MSI Center M, ClawTweaks, HidHide, Armoury Crate, Legion Space). Удаляется только то, что перечислено в таблице.
 

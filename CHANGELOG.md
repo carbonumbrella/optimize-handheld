@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-12 - 1.3.0: Optional Windows Workload and clearer service prompts
+
+- Explain Intel DSA and DTS/intelliGo before opting in to stop their services.
+- Make removal of WindowsWorkload packages and the related Recall and Click to Do policies opt-in.
+
 ## 2026-11-22 - 1.2.0: BitLocker Management and Optional Vendor Services
 
 - Added dedicated BitLocker mode (`-Mode BitLocker`) and interactive menu option 6 in `Optimize-Handheld.cmd` to inspect encryption status on drive C: and disable BitLocker / device encryption.

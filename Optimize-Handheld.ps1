@@ -24,10 +24,11 @@ param(
     [switch]$NoRestorePoint,
     [switch]$Pause,
     [switch]$DisableDSA,
-    [switch]$DisableAudioEffects
+    [switch]$DisableAudioEffects,
+    [switch]$RemoveWindowsWorkload
 )
 
-$ScriptVersion = '1.2.0'
+$ScriptVersion = '1.3.0'
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 # "-Only A,B" arrives as one string through powershell -File (the launcher and the elevated restart use it)
@@ -39,7 +40,8 @@ if ($Skip) { $Skip = @($Skip -split ',' | Where-Object { $_ }) }
 $Categories = [ordered]@{
     Apps          = 1  # preinstalled apps nobody needs on a handheld
     AppsExtra     = 2  # small apps some people do use: Media Player, Clock, Maps, Phone Link, Quick Assist...
-    AI            = 1  # Copilot app, on-device AI packages (Recall, Click to Do...), their policies
+    AI            = 1  # Copilot app and Copilot/Chrome policies
+    WindowsWorkload = 3  # optional: local Windows AI packages and related feature policies
     Policies      = 1  # suggestions, ads, Bing in Start, widgets
     PoliciesExtra = 2  # blocks OneDrive sync: the app stays, but it stops working for anyone who uses it
     Telemetry     = 1  # telemetry policy, DiagTrack, data collection tasks
@@ -67,7 +69,8 @@ $AppList = @{
         'MicrosoftWindows.Client.WebExperience', 'Microsoft.ZuneMusic', 'Microsoft.ZuneVideo',
         'Microsoft.WindowsAlarms', 'Microsoft.WindowsSoundRecorder', 'Microsoft.MicrosoftStickyNotes',
         'MicrosoftCorporationII.QuickAssist', 'MicrosoftCorporationII.MicrosoftFamily')
-    AI = @('Microsoft.Copilot', 'WindowsWorkload.*')
+    AI = @('Microsoft.Copilot')
+    WindowsWorkload = @('WindowsWorkload.*')
 }
 # Checked after Apply: if one of these is gone, something is wrong with the list above
 $MustStay = @('Microsoft.WindowsStore', 'Microsoft.DesktopAppInstaller', 'Microsoft.XboxGamingOverlay', 'Microsoft.GamingApp')
@@ -76,9 +79,9 @@ $PolicyRoot = 'HKLM\SOFTWARE\Policies\Microsoft\Windows'
 $RegList = @(
     # category, key (HKLM\... or USER\...), value name, DWORD value, soft = a refusal is only a warning
     @('AI', "$PolicyRoot\WindowsCopilot", 'TurnOffWindowsCopilot', 1),
-    @('AI', "$PolicyRoot\WindowsAI", 'DisableAIDataAnalysis', 1),
-    @('AI', "$PolicyRoot\WindowsAI", 'DisableClickToDo', 1),
-    @('AI', "$PolicyRoot\WindowsAI", 'TurnOffClickToDo', 1),
+    @('WindowsWorkload', "$PolicyRoot\WindowsAI", 'DisableAIDataAnalysis', 1),
+    @('WindowsWorkload', "$PolicyRoot\WindowsAI", 'DisableClickToDo', 1),
+    @('WindowsWorkload', "$PolicyRoot\WindowsAI", 'TurnOffClickToDo', 1),
     @('AI', 'USER\Software\Policies\Google\Chrome', 'GenAILocalFoundationalModelSettings', 1),
     @('Policies', "$PolicyRoot\CloudContent", 'DisableWindowsConsumerFeatures', 1),
     @('Policies', "$PolicyRoot\CloudContent", 'DisableConsumerAccountStateContent', 1),
@@ -159,7 +162,7 @@ if (-not $IsAdmin -and -not $NoElevate -and $Mode -ne 'Savings') {
     if ($Skip) { $argv += '-Skip'; $argv += ($Skip -join ',') }
     if ($StateFile) { $argv += '-StateFile'; $argv += "`"$StateFile`"" }
     if ($LogDir) { $argv += '-LogDir'; $argv += "`"$LogDir`"" }
-    foreach ($s in 'Yes', 'NoRestorePoint', 'Pause', 'DisableDSA', 'DisableAudioEffects') { if ((Get-Variable $s).Value) { $argv += "-$s" } }
+    foreach ($s in 'Yes', 'NoRestorePoint', 'Pause', 'DisableDSA', 'DisableAudioEffects', 'RemoveWindowsWorkload') { if ((Get-Variable $s).Value) { $argv += "-$s" } }
     try {
         Start-Process powershell.exe -Verb RunAs -ArgumentList $argv -ErrorAction Stop | Out-Null
         Write-Host 'Continues in the elevated window.'
@@ -211,6 +214,7 @@ function Test-Active([string]$Cat) {
     if ($Cat -eq 'VendorAudio' -and $DisableAudioEffects) { return $true }
     if ($Only -and ($Only -notcontains $Cat)) { return $false }
     if ($Skip -and ($Skip -contains $Cat)) { return $false }
+    if ($Cat -eq 'WindowsWorkload' -and $RemoveWindowsWorkload) { return $true }
     if (-not $Only -and $Categories[$Cat] -gt $TierMax) { return $false }
     return $true
 }
@@ -1026,19 +1030,40 @@ try {
     } else {
         if ($Mode -eq 'Apply') {
             if (-not $IsAdmin) { Write-Log 'Apply needs administrator rights.' 'Red'; exit 2 }
-            if ($Level -eq 'Full' -and -not $Yes) {
-                if (-not $DisableDSA) {
-                    $hasDsa = (Get-Service -Name 'DSAService', 'DSAUpdateService' -ErrorAction SilentlyContinue).Count -gt 0
-                    if ($hasDsa) {
-                        $ansDsa = Read-Host 'Disable Intel Driver & Support Assistant (DSA) services? [y/N]'
-                        if (Test-YesAnswer $ansDsa) { $DisableDSA = $true }
-                    }
+            $optional = [ordered]@{
+                VendorDSA = @{
+                    Switch = 'DisableDSA'
+                    Description = 'Intel DSA detects Intel hardware and checks for driver updates. Stopping its services pauses automatic checks and notifications. Installed drivers stay in place.'
+                    Prompt = 'Stop Intel DSA services and switch them to manual start? Type YES to apply, or press Enter to keep'
                 }
-                if (-not $DisableAudioEffects) {
-                    $hasAudio = (Get-Service -Name 'DtsApo4Service', 'IgoAudioService' -ErrorAction SilentlyContinue).Count -gt 0
-                    if ($hasAudio) {
-                        $ansAud = Read-Host 'Disable DTS and intelliGo audio effects (sound profile will change)? [y/N]'
-                        if (Test-YesAnswer $ansAud) { $DisableAudioEffects = $true }
+                VendorAudio = @{
+                    Switch = 'DisableAudioEffects'
+                    Description = 'DTS and intelliGo provide device-specific sound processing. Stopping their services may remove audio effects and change speaker or microphone sound.'
+                    Prompt = 'Stop DTS and intelliGo services and switch them to manual start? Type YES to apply, or press Enter to keep'
+                }
+                WindowsWorkload = @{
+                    Switch = 'RemoveWindowsWorkload'
+                    Description = 'WindowsWorkload packages support local Windows AI, including image search and Windows ML acceleration. Removing them can affect apps that use these components. This option also turns off Recall data analysis and Click to Do.'
+                    Prompt = 'Remove WindowsWorkload packages and apply the related AI policies? Type YES to apply, or press Enter to keep'
+                }
+            }
+            foreach ($category in $optional.Keys) {
+                $option = $optional[$category]
+                if (Test-Active $category) {
+                    Write-Log $option.Description 'Yellow'
+                } elseif ($Level -eq 'Full' -and -not $Yes -and -not $Only -and $Skip -notcontains $category) {
+                    $present = switch ($category) {
+                        'VendorDSA' { Get-Service -Name 'DSAService', 'DSAUpdateService' -ErrorAction SilentlyContinue }
+                        'VendorAudio' { Get-Service -Name 'DtsApo4Service', 'IgoAudioService' -ErrorAction SilentlyContinue }
+                        'WindowsWorkload' {
+                            Get-AppxPackage -AllUsers -Name 'WindowsWorkload.*' -ErrorAction SilentlyContinue
+                            Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue |
+                                Where-Object DisplayName -like 'WindowsWorkload.*'
+                        }
+                    }
+                    if ($present) {
+                        Write-Log $option.Description 'Yellow'
+                        if (Test-YesAnswer (Read-Host $option.Prompt)) { Set-Variable -Name $option.Switch -Value $true }
                     }
                 }
             }

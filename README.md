@@ -26,7 +26,7 @@ The script requests Administrator privileges automatically. Before applying chan
 | Category | Tier | Description |
 |---|---|---|
 | Apps | Standard | Removes Clipchamp, Cortana, Bing News, Bing Weather, Bing Search, Get Help, Tips, Office Hub, Solitaire, new Outlook, People, Power Automate, To Do, Dev Home, Mail and Calendar, Feedback Hub, Teams |
-| AI | Standard | Removes Copilot app and on-device Windows AI packages (Recall, Click to Do), disables them via Group Policy, prevents Chrome from background downloading Gemini Nano |
+| AI | Standard | Removes the Copilot app, disables Windows Copilot via policy, and prevents Chrome from downloading Gemini Nano in the background |
 | Policies | Standard | Disables app suggestions, advertising ID, Bing web search in Start, widgets |
 | Telemetry | Standard | Disables diagnostic telemetry, DiagTrack service, background data collection tasks |
 | Capabilities | Standard | Removes Steps Recorder, Internet Explorer, WordPad, Math Recognizer, PowerShell ISE, legacy wallpapers, PowerShell 2.0, Work Folders |
@@ -43,6 +43,7 @@ The script requests Administrator privileges automatically. Before applying chan
 | RamTrimVendor | Full | Disables startup of Logitech Options+ updater service and Intel Graphics tray autostart. Intel DSA and DTS/intelliGo audio services are now optional categories and left enabled by default |
 | VendorDSA | Optional | Disables Intel Driver & Support Assistant background services (prompted in Full mode or via -DisableDSA) |
 | VendorAudio | Optional | Disables DTS and intelliGo audio effect background services (prompted in Full mode or via -DisableAudioEffects). Sound profile will change! |
+| WindowsWorkload | Optional | Removes local Windows AI packages and disables Recall data analysis and Click to Do. Apps that use Windows ML may be affected. Offered in interactive Full mode or selected with `-RemoveWindowsWorkload` or `-Only WindowsWorkload`. |
 
 **Protected Services (Never Touched):** Xbox, Game Bar, Gaming Services, Microsoft Store, winget, Edge, Windows Terminal, Calculator, Photos, Camera, Paint, Snipping Tool, Notepad, Windows Update, Windows Defender, hardware drivers, and vendor utilities (ClawHub, MSI Center M, ClawTweaks, HidHide, Armoury Crate, Legion Space). Only explicitly listed items are modified.
 
